@@ -60,10 +60,15 @@ async def main():
                 await sender
                 async with asyncio.timeout(30):
                     while True:
-                        event = engine.stream_event(await socket.recv())
+                        try:
+                            event = engine.stream_event(await asyncio.wait_for(socket.recv(), 3 if texts else 20))
+                        except asyncio.TimeoutError:
+                            if texts:
+                                break
+                            raise
                         if event and event.get("type") == "Turn" and event.get("transcript"):
                             texts.append(event["transcript"])
-                            break
+
             finally:
                 sender.cancel()
                 await asyncio.gather(sender, return_exceptions=True)

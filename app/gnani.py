@@ -190,6 +190,7 @@ class GnaniVoiceEngine(VoiceEngine):
 
     async def _speech_chunks(self, upstream, text, language, delivery, voice=None):
         await upstream.send(json.dumps(self.synthesis_payload(text, language, "raw", delivery, voice)))
+        received_audio = False
         while True:
             message = await asyncio.wait_for(upstream.recv(), 25)
             event = json.loads(message)
@@ -200,6 +201,9 @@ class GnaniVoiceEngine(VoiceEngine):
                 chunk = base64.b64decode(data["audio"], validate=True)
                 if len(chunk) % 2:
                     raise VoiceProviderError("Gnani returned invalid PCM audio.")
+                received_audio = True
                 yield chunk
             if event.get("type") == "complete" or data.get("is_final"):
+                if not received_audio:
+                    raise VoiceProviderError("Gnani completed synthesis without audio.")
                 return
