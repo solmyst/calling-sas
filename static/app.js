@@ -18,7 +18,7 @@ async function safely(fn,button){if(button)button.disabled=true;try{await fn()}c
 const liveVoice=new VoiceSession({
  basePath,api,
  onCall:call=>{if(currentCall?.id===call.id){currentCall=call;render();}},
- onStatus:message=>{const el=$('#voice-live-status');if(el)el.textContent=message;},
+ onStatus:message=>{const el=$('#voice-live-status');if(el){el.textContent=message;$('.voice-button').textContent=liveVoice.paused?'Resume microphone':'Pause microphone';}},
  onError:message=>toast(message),
 });
 async function startVoiceSession(){await liveVoice.start(currentCall);}
@@ -27,11 +27,21 @@ async function followPhoneCall(id){
  while(currentCall?.id===id&&currentCall.status==='in_progress'){
   await new Promise(r=>setTimeout(r,2000));
   if(currentCall?.id!==id)return;
-  try{currentCall=await api('/calls/'+id);if(currentCall.status!=='in_progress')await refresh();else render();}catch{return}
+  try{const updated=await api('/calls/'+id);if(currentCall?.id!==id||currentCall.status!=='in_progress')return;currentCall=updated;if(currentCall.status!=='in_progress')await refresh();else render();}catch{toast('Call status unavailable. Retrying…');}
  }
 }
 function search(input,type){const pos=input.selectionStart;query=input.value;render();const el=$('#'+type+'-search');el.focus();el.setSelectionRange(pos,pos)}
 function bind(){
+ const mode=$('#studio-mode');
+ if(mode){
+  mode.onchange=()=>{
+   const phone=mode.value==='phone', voice=mode.value==='browser';
+   $('.studio-boundary strong').textContent=phone?'Real outbound call':voice?'Browser microphone':'Typed simulation';
+   $('.studio-boundary p').textContent=phone?'VoiceLink will dial the selected contact after confirmation.':voice?'Allow microphone access to talk. No number is dialed.':'Use the keyboard to rehearse the script. No audio or phone call.';
+   $('.start-conversation').textContent=phone?'Review phone call':voice?'Start browser voice':'Start simulation';
+  };
+  mode.onchange();
+ }
  document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>safely(()=>action(b.dataset.action),b));
  document.querySelectorAll('[data-edit-agent]').forEach(b=>b.onclick=()=>editAgent(find('agents',b.dataset.editAgent),refresh,data.settings.voices));
  document.querySelectorAll('[data-test-agent]').forEach(b=>b.onclick=()=>{if(currentCall?.status==='in_progress'){toast('End the current simulation before switching agents.');navigate('studio');return}selectedAgent=b.dataset.testAgent;currentCall=null;navigate('studio')});
@@ -44,6 +54,7 @@ function bind(){
  if($('#contact-search'))$('#contact-search').oninput=e=>search(e.target,'contact');
  if($('#history-search'))$('#history-search').oninput=e=>search(e.target,'history');
  if($('#history-filter'))$('#history-filter').onchange=e=>{filter=e.target.value;render()};
+ if($('.voice-button'))$('.voice-button').textContent=liveVoice.paused?'Resume microphone':'Pause microphone';
  if($('#studio-agent'))$('#studio-agent').onchange=e=>selectedAgent=e.target.value;
  if($('#reply-form'))$('#reply-form').onsubmit=e=>{e.preventDefault();const text=new FormData(e.target).get('text');safely(()=>reply(text),$('[type=submit]',e.target))};
 }
@@ -54,7 +65,7 @@ async function action(name){
  if(name==='new-workflow')return editWorkflow(null,data,refresh);
  if(name==='start-call'){
   if(busy||currentCall?.status==='in_progress')return;busy=true;
-  try{const mode=$('#studio-mode').value;selectedAgent=$('#studio-agent').value;currentCall=await api('/calls','POST',{agent_id:selectedAgent,contact_id:$('#studio-contact').value,mode,request_id:crypto.randomUUID()});await refresh();if(mode==='browser')await startVoiceSession();if(mode==='phone')followPhoneCall(currentCall.id)}catch(e){await liveVoice.close();if(currentCall?.status==='in_progress')currentCall=await api('/calls/'+currentCall.id+'/end','POST');await refresh();throw e}finally{busy=false}
+  try{const mode=$('#studio-mode').value;if(mode==='phone'&&!window.confirm('Place a real VoiceLink call to '+find('contacts',$('#studio-contact').value).phone+' now?'))return;selectedAgent=$('#studio-agent').value;currentCall=await api('/calls','POST',{agent_id:selectedAgent,contact_id:$('#studio-contact').value,mode,request_id:crypto.randomUUID()});await refresh();if(mode==='browser')await startVoiceSession();if(mode==='phone')followPhoneCall(currentCall.id)}catch(e){await liveVoice.close();if(currentCall?.status==='in_progress')currentCall=await api('/calls/'+currentCall.id+'/end','POST');await refresh();throw e}finally{busy=false}
  }
  if(name==='toggle-voice')return liveVoice.toggle();
  if(name==='replay-opening')return liveVoice.replayOpening();

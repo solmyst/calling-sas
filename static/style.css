@@ -64,3 +64,66 @@
  .conversation-empty .voice-art{transform:scale(.85);margin-bottom:8px}
  .footer{display:none}
 }
+/* Workspace scale */
+:root{--paper:#f5f2eb;--surface:#fffefa;--soft:#f2efe8;--line:#deded5;--muted:#54645c;--radius:14px;font-family:system-ui,sans-serif}
+.sidebar{overflow-y:auto;padding-top:22px}
+.workspace,.demo-note,.voice-tag,.top-avatar,.footer{display:none}
+.sidebar .user>div,.turn>div,.conversation-head .details,.agent-mini .details{min-width:0;overflow-wrap:anywhere}
+.topbar{height:60px}
+main{max-width:1440px;padding-top:28px}
+.page-head h1,.login h1{font:500 clamp(30px,3vw,42px)/1.15 Georgia,serif;letter-spacing:-1px}
+.page-head p,.card-head p,.agent-card>p,.config-detail p,.settings-card p,.workflow-card p,.notice,.empty p,.turn .bubble,.login p{font-size:14px;line-height:1.6}
+.button,label,.quick,td,.person strong,.metric-top,.agent-mini strong,.settings-row,.voice-live-status,.studio-boundary strong{font-size:13px}
+.badge,.metric small,.agent-mini p,.person small,.studio-boundary p,.turn small,.composer small,.form-help,.table-footer,th{font-size:12px}
+.button,.quick{white-space:normal;min-height:40px}
+.actions,.settings-row,.card-head,.toolbar,.conversation-head,.form-actions{flex-wrap:wrap}
+input,textarea,select{font-size:14px;background:var(--input);min-height:44px}
+input[type=checkbox]{min-height:0}
+.agent-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,292px),1fr))}
+.agent-card{display:flex;flex-direction:column;align-items:start;overflow-wrap:anywhere}
+.agent-card :is(.top,.meta,.actions){width:100%}
+.agent-card .meta{margin-top:auto}
+.agent-card .actions .button{padding-inline:10px;flex:1 1 112px}
+.demo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.demo-grid .top{align-items:center;margin-bottom:16px}
+.demo-grid .eyebrow{margin:0;color:var(--accent-ink)}
+.demo-grid h2{font:500 26px/1.2 Georgia,serif}
+.demo-grid .config-detail{border-left:3px solid var(--lilac);padding-left:14px}
+.demo-grid .config-detail small{display:block;margin-top:8px}
+.metric:first-child{background:var(--pine);color:var(--surface)}
+.metric:first-child :is(small,.metric-top,.icon){color:var(--oatmeal)}
+.metric-value{font-variant-numeric:tabular-nums}
+.workflow-card .card-head{padding:0}
+.settings-card>.icon,.workflow-card .flow-step>.icon{color:var(--accent-ink)}
+dialog{background:var(--surface);overflow-wrap:anywhere}
+.studio{align-items:stretch}
+.studio-config{min-width:0}
+.studio-boundary{grid-column:1/-1}
+.conversation{min-height:0;overflow:hidden}
+.conversation-empty{min-height:320px}
+.conversation-empty .voice-art{margin:0 0 32px}
+.conversation-empty .orbit.three{display:none}
+.conversation .transcript{flex:1 1 300px;min-height:200px;max-height:52vh;scroll-behavior:auto}
+@media(min-width:801px) and (max-height:820px){
+ main:has(.studio){padding-block:16px}
+ main:has(.studio) .page-head{margin-bottom:14px}
+ main:has(.studio) h1{font-size:30px}
+ .studio-config{padding:18px}
+ .studio-config label,.studio-config h2{margin-bottom:12px}
+ .conversation .transcript{flex-basis:clamp(156px,calc(100dvh - 460px),340px);min-height:156px;padding:16px}
+ .composer,.conversation-head{padding:12px 16px}
+ .quick{min-height:32px}
+}
+.turn{max-width:min(88%,68ch);flex-shrink:0}
+.turn .bubble{white-space:pre-wrap}
+.turn.customer small{text-align:right}
+.turn.customer .bubble{background:var(--pine);color:var(--surface)}
+.voice-composer{display:flex;flex-direction:column;gap:10px;background:var(--soft)}
+.voice-live-status{order:-1;margin:0;font-weight:600;overflow-wrap:anywhere}
+.voice-composer small{margin:0}
+.conversation-head .danger{background:var(--danger);color:white}
+.input-row input{margin:0}
+@media(min-width:801px){.sidebar{height:100dvh}.studio{grid-template-columns:clamp(280px,26vw,350px) minmax(0,1fr)}.sidebar-bottom{padding-top:16px}.nav a{padding-block:10px}.dashboard-grid{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}}
+@media(max-width:950px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-grid,.demo-grid,.settings-grid,.workflow-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:800px){.studio-config:has(#studio-agent:disabled){display:none}.studio-config{grid-template-columns:repeat(2,minmax(0,1fr))}.studio-config .button{align-self:end}.studio{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:500px){.sidebar{padding-top:6px;height:calc(64px + env(safe-area-inset-bottom))}.nav a>span::after{font-size:11px}body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}#toast{bottom:88px}.metric{padding:12px}.metric-top .icon{display:none}.metric-value{font-size:24px}.conversation-head .avatar{display:none}.conversation .transcript{flex-basis:36dvh}.studio .conversation{min-height:0}}
